@@ -427,39 +427,79 @@
     }
 
 
-    .owner-chart {
+    .owner-revenue-chart {
         display: grid;
-        gap: 14px;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: clamp(4px, 1vw, 14px);
         margin: 0;
         padding: 0;
         list-style: none;
+        text-align: center;
     }
 
-    .owner-chart-heading {
+    .owner-revenue-chart li {
+        display: grid;
+        grid-template-rows: minmax(32px, auto) 150px auto;
+        gap: 6px;
+        min-width: 0;
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .owner-revenue-value {
+        align-self: end;
+        overflow-wrap: anywhere;
+        color: #0f172a;
+    }
+
+    .owner-column-track {
         display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        gap: 12px;
-        margin-bottom: 5px;
+        align-items: flex-end;
+        justify-content: center;
+        border-bottom: 1px solid #cbd5e1;
     }
 
-    .owner-chart-track {
-        overflow: hidden;
-        height: 8px;
-        border-radius: 999px;
-        background: #e2e8f0;
+    .owner-column {
+        width: min(75%, 42px);
+        height: var(--column-height);
+        border-radius: 7px 7px 0 0;
+        background: var(--chart-color);
     }
 
-    .owner-chart-bar {
-        height: 100%;
-        border-radius: inherit;
-        background: #2563eb;
+    .owner-pie {
+        width: min(160px, 100%);
+        aspect-ratio: 1;
+        margin: 0 auto 18px;
+        border-radius: 50%;
+        background: var(--pie-gradient);
     }
 
-    .owner-chart-revenue .owner-chart-bar {
-        background: #059669;
+    .owner-pie-legend {
+        display: grid;
+        gap: 9px;
+        padding: 0;
+        margin: 0;
+        list-style: none;
     }
 
+    .owner-pie-legend li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .owner-pie-swatch {
+        width: 10px;
+        height: 10px;
+        flex: none;
+        border-radius: 3px;
+        background: var(--chart-color);
+    }
+
+    .owner-pie-legend strong {
+        margin-left: auto;
+        white-space: nowrap;
+    }
 
     .owner-status-name {
         color: #475569;
@@ -1141,22 +1181,24 @@
             </div>
 
             <div class="owner-panel-body">
-                @php($maximumRevenue = max($revenueByMonth))
+                @php
+                    $maximumRevenue = max($revenueByMonth);
+                    $columnColors = ['#2563eb', '#9333ea', '#db2777', '#ea580c', '#0891b2', '#059669'];
+                @endphp
 
                 @if ($maximumRevenue <= 0)
                     <p class="owner-empty">Chưa ghi nhận doanh thu trong kỳ.</p>
                 @endif
 
-                <ul class="owner-chart owner-chart-revenue" aria-label="Doanh thu theo tháng">
+                <ul class="owner-revenue-chart" aria-label="Doanh thu theo tháng">
                     @foreach ($revenueByMonth as $month => $revenue)
+                        @php($height = $maximumRevenue > 0 ? 100 * $revenue / $maximumRevenue : 0)
                         <li>
-                            <div class="owner-chart-heading">
-                                <span class="owner-status-name">{{ $month }}</span>
-                                <strong class="owner-status-name">{{ number_format($revenue, 0, ',', '.') }} đ</strong>
+                            <strong class="owner-revenue-value">{{ number_format($revenue, 0, ',', '.') }} đ</strong>
+                            <div class="owner-column-track" aria-hidden="true">
+                                <div class="owner-column" style="--column-height: {{ $height }}%; --chart-color: {{ $columnColors[$loop->index] }}"></div>
                             </div>
-                            <div class="owner-chart-track" aria-hidden="true">
-                                <div class="owner-chart-bar" style="width: {{ $maximumRevenue > 0 ? 100 * $revenue / $maximumRevenue : 0 }}%"></div>
-                            </div>
+                            <span class="owner-status-name">{{ $month }}</span>
                         </li>
                     @endforeach
                 </ul>
@@ -1185,26 +1227,44 @@
 
             <div class="owner-panel-body">
                 @php
-                    $statusLabels = [
-                        'RECEIVED' => 'Đã tiếp nhận',
-                        'IN_PROGRESS' => 'Đang thực hiện',
-                        'COMPLETED' => 'Đã hoàn thành',
-                        'CANCELLED' => 'Đã hủy',
+                    $statuses = [
+                        'RECEIVED' => ['Đã tiếp nhận', '#2563eb'],
+                        'IN_PROGRESS' => ['Đang thực hiện', '#ea580c'],
+                        'COMPLETED' => ['Đã hoàn thành', '#059669'],
+                        'CANCELLED' => ['Đã hủy', '#db2777'],
                     ];
-                    $maximumStatusCount = max($serviceOrderStatusCounts);
+                    $totalStatusCount = array_sum($serviceOrderStatusCounts);
+                    $segments = [];
+                    $countSoFar = 0;
+
+                    if ($totalStatusCount > 0) {
+                        foreach ($statuses as $status => [$label, $color]) {
+                            $count = $serviceOrderStatusCounts[$status];
+
+                            if ($count === 0) {
+                                continue;
+                            }
+
+                            $start = 100 * $countSoFar / $totalStatusCount;
+                            $countSoFar += $count;
+                            $end = 100 * $countSoFar / $totalStatusCount;
+                            $segments[] = "$color $start% $end%";
+                        }
+                    }
                 @endphp
 
-                <ul class="owner-chart" aria-label="Số phiếu theo trạng thái">
-                    @foreach ($statusLabels as $status => $label)
-                        @php($count = $serviceOrderStatusCounts[$status])
+                @if ($totalStatusCount > 0)
+                    <div class="owner-pie" aria-hidden="true" style="--pie-gradient: conic-gradient({{ implode(', ', $segments) }})"></div>
+                @else
+                    <p class="owner-empty">Chưa có phiếu bảo dưỡng.</p>
+                @endif
+
+                <ul class="owner-pie-legend" aria-label="Số phiếu theo trạng thái">
+                    @foreach ($statuses as $status => [$label, $color])
                         <li>
-                            <div class="owner-chart-heading">
-                                <span class="owner-status-name">{{ $label }}</span>
-                                <strong class="owner-status-name">{{ $count }} phiếu</strong>
-                            </div>
-                            <div class="owner-chart-track" aria-hidden="true">
-                                <div class="owner-chart-bar" style="width: {{ $maximumStatusCount > 0 ? 100 * $count / $maximumStatusCount : 0 }}%"></div>
-                            </div>
+                            <span class="owner-pie-swatch" style="--chart-color: {{ $color }}" aria-hidden="true"></span>
+                            <span class="owner-status-name">{{ $label }}</span>
+                            <strong class="owner-status-name">{{ $serviceOrderStatusCounts[$status] }} phiếu</strong>
                         </li>
                     @endforeach
                 </ul>
