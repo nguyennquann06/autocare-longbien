@@ -427,31 +427,37 @@
     }
 
 
-    /*
-    |--------------------------------------------------------------------------
-    | SERVICE ORDER STATUS
-    |--------------------------------------------------------------------------
-    */
-
-    .owner-status-row {
-        display: flex;
-
-        justify-content: space-between;
-
-        align-items: center;
-
-        gap: 15px;
-
-        padding: 13px 0;
-
-        border-bottom:
-            1px solid
-            #edf2f7;
+    .owner-chart {
+        display: grid;
+        gap: 14px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
     }
 
+    .owner-chart-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 5px;
+    }
 
-    .owner-status-row:last-child {
-        border-bottom: none;
+    .owner-chart-track {
+        overflow: hidden;
+        height: 8px;
+        border-radius: 999px;
+        background: #e2e8f0;
+    }
+
+    .owner-chart-bar {
+        height: 100%;
+        border-radius: inherit;
+        background: #2563eb;
+    }
+
+    .owner-chart-revenue .owner-chart-bar {
+        background: #059669;
     }
 
 
@@ -461,26 +467,6 @@
         font-size: 12px;
 
         font-weight: 750;
-    }
-
-
-    .owner-status-value {
-        min-width: 38px;
-
-        padding:
-            5px 9px;
-
-        border-radius: 999px;
-
-        color: #1d4ed8;
-
-        background: #dbeafe;
-
-        text-align: center;
-
-        font-size: 11px;
-
-        font-weight: 900;
     }
 
 
@@ -1144,6 +1130,40 @@
     <section class="owner-content-grid">
 
         <div class="owner-panel">
+            <div class="owner-panel-header">
+                <h2 class="owner-panel-title">
+                    <i class="bi bi-bar-chart-line" aria-hidden="true"></i>
+                    Doanh thu 6 tháng gần nhất
+                </h2>
+                <div class="owner-panel-subtitle">
+                    Tính theo ngày thanh toán của hóa đơn, gồm tháng hiện tại.
+                </div>
+            </div>
+
+            <div class="owner-panel-body">
+                @php($maximumRevenue = max($revenueByMonth))
+
+                @if ($maximumRevenue <= 0)
+                    <p class="owner-empty">Chưa ghi nhận doanh thu trong kỳ.</p>
+                @endif
+
+                <ul class="owner-chart owner-chart-revenue" aria-label="Doanh thu theo tháng">
+                    @foreach ($revenueByMonth as $month => $revenue)
+                        <li>
+                            <div class="owner-chart-heading">
+                                <span class="owner-status-name">{{ $month }}</span>
+                                <strong class="owner-status-name">{{ number_format($revenue, 0, ',', '.') }} đ</strong>
+                            </div>
+                            <div class="owner-chart-track" aria-hidden="true">
+                                <div class="owner-chart-bar" style="width: {{ $maximumRevenue > 0 ? 100 * $revenue / $maximumRevenue : 0 }}%"></div>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+
+        <div class="owner-panel">
 
             <div class="owner-panel-header">
 
@@ -1164,62 +1184,37 @@
 
 
             <div class="owner-panel-body">
+                @php
+                    $statusLabels = [
+                        'RECEIVED' => 'Đã tiếp nhận',
+                        'IN_PROGRESS' => 'Đang thực hiện',
+                        'COMPLETED' => 'Đã hoàn thành',
+                        'CANCELLED' => 'Đã hủy',
+                    ];
+                    $maximumStatusCount = max($serviceOrderStatusCounts);
+                @endphp
 
-                <div class="owner-status-row">
-
-                    <span class="owner-status-name">
-                        Đã tiếp nhận
-                    </span>
-
-                    <span class="owner-status-value">
-                        {{ $serviceOrderStatusCounts['RECEIVED'] }}
-                    </span>
-
-                </div>
-
-
-                <div class="owner-status-row">
-
-                    <span class="owner-status-name">
-                        Đang thực hiện
-                    </span>
-
-                    <span class="owner-status-value">
-                        {{ $serviceOrderStatusCounts['IN_PROGRESS'] }}
-                    </span>
-
-                </div>
-
-
-                <div class="owner-status-row">
-
-                    <span class="owner-status-name">
-                        Đã hoàn thành
-                    </span>
-
-                    <span class="owner-status-value">
-                        {{ $serviceOrderStatusCounts['COMPLETED'] }}
-                    </span>
-
-                </div>
-
-
-                <div class="owner-status-row">
-
-                    <span class="owner-status-name">
-                        Đã hủy
-                    </span>
-
-                    <span class="owner-status-value">
-                        {{ $serviceOrderStatusCounts['CANCELLED'] }}
-                    </span>
-
-                </div>
-
+                <ul class="owner-chart" aria-label="Số phiếu theo trạng thái">
+                    @foreach ($statusLabels as $status => $label)
+                        @php($count = $serviceOrderStatusCounts[$status])
+                        <li>
+                            <div class="owner-chart-heading">
+                                <span class="owner-status-name">{{ $label }}</span>
+                                <strong class="owner-status-name">{{ $count }} phiếu</strong>
+                            </div>
+                            <div class="owner-chart-track" aria-hidden="true">
+                                <div class="owner-chart-bar" style="width: {{ $maximumStatusCount > 0 ? 100 * $count / $maximumStatusCount : 0 }}%"></div>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
             </div>
 
         </div>
 
+    </section>
+
+    <section class="owner-content-grid">
 
         <div class="owner-panel">
 
@@ -1289,11 +1284,6 @@
             </div>
 
         </div>
-
-    </section>
-
-
-    <section class="owner-content-grid">
 
         <div class="owner-panel">
 
@@ -1383,97 +1373,97 @@
         </div>
 
 
-        <div class="owner-panel">
+    </section>
 
-            <div class="owner-panel-header">
+    <section class="owner-panel">
 
-                <h2 class="owner-panel-title">
+        <div class="owner-panel-header">
 
-                    <i class="bi bi-person-badge"></i>
+            <h2 class="owner-panel-title">
 
-                    Tài khoản gần đây
+                <i class="bi bi-person-badge"></i>
 
-                </h2>
+                Tài khoản gần đây
 
-                <div class="owner-panel-subtitle">
-                    Bước sau sẽ bổ sung
-                    quản lý và phân quyền tài khoản.
-                </div>
+            </h2>
 
+            <div class="owner-panel-subtitle">
+                Bước sau sẽ bổ sung
+                quản lý và phân quyền tài khoản.
             </div>
 
+        </div>
 
-            <div class="owner-table-wrapper">
 
-                <table class="owner-table">
+        <div class="owner-table-wrapper">
 
-                    <thead>
+            <table class="owner-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Tài khoản</th>
+                        <th>Vai trò</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @forelse (
+                        $recentUsers
+                        as $user
+                    )
 
                         <tr>
-                            <th>Tài khoản</th>
-                            <th>Vai trò</th>
+
+                            <td>
+
+                                <div class="owner-table-name">
+                                    {{ $user->name }}
+                                </div>
+
+                                <div>
+                                    {{ $user->email }}
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                <span class="owner-role-badge">
+
+                                    {{
+                                        $user
+                                            ->role
+                                            ?->code
+                                        ?? 'CHƯA GÁN'
+                                    }}
+
+                                </span>
+
+                            </td>
+
                         </tr>
 
-                    </thead>
+                    @empty
 
+                        <tr>
 
-                    <tbody>
+                            <td colspan="2">
 
-                        @forelse (
-                            $recentUsers
-                            as $user
-                        )
+                                Chưa có tài khoản.
 
-                            <tr>
+                            </td>
 
-                                <td>
+                        </tr>
 
-                                    <div class="owner-table-name">
-                                        {{ $user->name }}
-                                    </div>
+                    @endforelse
 
-                                    <div>
-                                        {{ $user->email }}
-                                    </div>
+                </tbody>
 
-                                </td>
-
-                                <td>
-
-                                    <span class="owner-role-badge">
-
-                                        {{
-                                            $user
-                                                ->role
-                                                ?->code
-                                            ?? 'CHƯA GÁN'
-                                        }}
-
-                                    </span>
-
-                                </td>
-
-                            </tr>
-
-                        @empty
-
-                            <tr>
-
-                                <td colspan="2">
-
-                                    Chưa có tài khoản.
-
-                                </td>
-
-                            </tr>
-
-                        @endforelse
-
-                    </tbody>
-
-                </table>
-
-            </div>
+            </table>
 
         </div>
 
