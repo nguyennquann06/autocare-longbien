@@ -1192,11 +1192,10 @@
 
                 <ul class="owner-revenue-chart" aria-label="Doanh thu theo tháng">
                     @foreach ($revenueByMonth as $month => $revenue)
-                        @php($height = $maximumRevenue > 0 ? 100 * $revenue / $maximumRevenue : 0)
                         <li>
                             <strong class="owner-revenue-value">{{ number_format($revenue, 0, ',', '.') }} đ</strong>
                             <div class="owner-column-track" aria-hidden="true">
-                                <div class="owner-column" style="--column-height: {{ $height }}%; --chart-color: {{ $columnColors[$loop->index] }}"></div>
+                                <div class="owner-column" style="--column-height: {{ $maximumRevenue > 0 ? 100 * $revenue / $maximumRevenue : 0 }}%; --chart-color: {{ $columnColors[$loop->index] }}"></div>
                             </div>
                             <span class="owner-status-name">{{ $month }}</span>
                         </li>
