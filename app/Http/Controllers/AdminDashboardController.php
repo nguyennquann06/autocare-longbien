@@ -17,18 +17,11 @@ class AdminDashboardController extends Controller
      */
     public function index(): View
     {
-        $today =
-            now()->toDateString();
-
-        $startOfMonth =
-            now()
-                ->copy()
-                ->startOfMonth();
-
-        $endOfMonth =
-            now()
-                ->copy()
-                ->endOfMonth();
+        $now = now()->toImmutable();
+        $today = $now->toDateString();
+        $startOfMonth = $now->startOfMonth();
+        $firstRevenueMonth = $startOfMonth->subMonths(5);
+        $nextMonth = $startOfMonth->addMonth();
 
 
         /*
@@ -149,23 +142,23 @@ class AdminDashboardController extends Controller
         |
         */
 
-        $monthlyRevenue =
-            (float)
-            Invoice::query()
-                ->where(
-                    'payment_status',
-                    Invoice::STATUS_PAID
-                )
-                ->whereBetween(
-                    'paid_at',
-                    [
-                        $startOfMonth,
-                        $endOfMonth,
-                    ]
-                )
-                ->sum(
-                    'total_amount'
-                );
+        $paidTotalsByMonth = Invoice::query()
+            ->where('payment_status', Invoice::STATUS_PAID)
+            ->where('paid_at', '>=', $firstRevenueMonth->toDateString())
+            ->where('paid_at', '<', $nextMonth->toDateString())
+            ->selectRaw('SUBSTR(paid_at, 1, 7) AS paid_month, SUM(total_amount) AS revenue')
+            ->groupBy('paid_month')
+            ->pluck('revenue', 'paid_month');
+
+        $revenueByMonth = [];
+
+        for ($offset = 0; $offset < 6; $offset++) {
+            $month = $firstRevenueMonth->addMonths($offset);
+            $revenueByMonth[$month->format('m/Y')] = (float) $paidTotalsByMonth
+                ->get($month->format('Y-m'), 0);
+        }
+
+        $monthlyRevenue = $revenueByMonth[$startOfMonth->format('m/Y')];
 
 
         /*
@@ -304,6 +297,7 @@ class AdminDashboardController extends Controller
                 'activeServiceOrders',
                 'unpaidInvoices',
                 'monthlyRevenue',
+                'revenueByMonth',
                 'lowStockCount',
                 'lowStockParts',
                 'serviceOrderStatusCounts',
