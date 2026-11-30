@@ -783,6 +783,24 @@ return [
         |--------------------------------------------------------------------------
         */
 
+        'BRAKE_PEDAL_SAFETY' => [
+            'topic' => 'brakes',
+            'source_name' => 'Toyota',
+            'source_title' => 'Toyota Owner’s Manual – Steps to take in an emergency',
+            'source_url' => 'https://s3.amazonaws.com/toyota.site.p01/toyota/manuals/OM12J84U/OM12J84U.pdf',
+            'source_type' => 'OWNER_MANUAL',
+            'verified' => true,
+        ],
+
+        'COOLANT_SPECIFICATION' => [
+            'topic' => 'cooling_system',
+            'source_name' => 'Honda',
+            'source_title' => 'Honda Passport 2026 Owner’s Manual – Engine Coolant',
+            'source_url' => 'https://techinfo.honda.com/rjanisis/pubs/OM/AH/A3BM2626IOM/enu/details/66163639749087-93142971.html',
+            'source_type' => 'OWNER_MANUAL',
+            'verified' => true,
+        ],
+
         'BRAKES' => [
 
             'topic' =>

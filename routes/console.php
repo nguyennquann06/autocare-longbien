@@ -1,21 +1,32 @@
 <?php
 
+use App\Models\KnowledgeDocument;
 use App\Models\User;
 use Database\Seeders\DemoAdminSeeder;
 use Database\Seeders\KnowledgeBaseSeeder;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
+Artisan::command('knowledge:seed', function () {
+    DB::transaction(fn () => app(KnowledgeBaseSeeder::class)->run(prune: false));
+    $this->info('Đã cập nhật kho tri thức từ dữ liệu mẫu.');
+})->purpose('Update the knowledge base without pruning existing documents');
+
 Artisan::command('demo:seed', function () {
     /*
-     * DemoAdminSeeder chạy cuối cùng nên tài khoản admin là dấu hiệu
-     * đã seed xong. Các lần khởi động sau không ghi đè dữ liệu demo.
+     * Admin có thể do bước khởi động tạo trước. Kiểm tra kho tri thức riêng
+     * để khởi tạo kho rỗng mà không nạp lại dữ liệu nghiệp vụ.
      */
     if (User::where('email', config('demo.admin.email'))->exists()) {
+        if (!KnowledgeDocument::query()->exists()) {
+            return $this->call('knowledge:seed');
+        }
+
         $this->info('Dữ liệu demo đã có, bỏ qua seed.');
 
         return;
