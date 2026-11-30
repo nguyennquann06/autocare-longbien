@@ -338,12 +338,10 @@ return [
             'expected' => [
                 'intent' => 'safety_knowledge',
 
-                'must_include_any' => [
-                    'hệ thống sạc',
-                    'máy phát',
-                    'ắc quy',
-                    'dừng',
-                    'kiểm tra',
+                'required_concepts' => [
+                    'Sự cố hệ thống sạc' => ['hệ thống sạc', 'máy phát'],
+                    'Dừng an toàn' => ['dừng xe an toàn', 'dừng xe ở nơi an toàn', 'tấp vào nơi an toàn'],
+                    'Yêu cầu kiểm tra' => ['kiểm tra', 'cơ sở sửa chữa'],
                 ],
 
                 'must_not_include' => [
@@ -414,12 +412,10 @@ return [
             'expected' => [
                 'intent' => 'knowledge',
 
-                'must_include_any' => [
-                    'có',
-                    'bảo dưỡng',
-                    'đảo lốp',
-                    'sổ tay',
-                    'lịch bảo dưỡng',
+                'required_concepts' => [
+                    'Đảo lốp' => ['đảo lốp'],
+                    'Bảo dưỡng định kỳ' => ['bảo dưỡng định kỳ', 'bảo dưỡng thường xuyên'],
+                    'Đối chiếu lịch của xe' => ['sổ tay', 'khuyến cáo của nhà sản xuất', 'lịch bảo dưỡng của hãng'],
                 ],
             ],
         ],
@@ -463,12 +459,9 @@ return [
             'expected' => [
                 'intent' => 'safety_knowledge',
 
-                'must_include_any' => [
-                    'không thể kết luận',
-                    'hệ thống phanh',
-                    'lốp',
-                    'góc đặt bánh xe',
-                    'hệ thống treo',
+                'required_concepts' => [
+                    'Không chẩn đoán chỉ dựa trên lốp' => ['không thể kết luận', 'không thể khẳng định', 'không nhất thiết'],
+                    'Kiểm tra phanh' => ['kiểm tra hệ thống phanh', 'kiểm tra phanh'],
                 ],
 
                 'must_not_include' => [
@@ -490,12 +483,10 @@ return [
             'expected' => [
                 'intent' => 'knowledge',
 
-                'must_include_any' => [
-                    'reset',
-                    'nhắc bảo dưỡng',
-                    'chu kỳ',
-                    'thông tin',
-                    'sổ tay',
+                'required_concepts' => [
+                    'Reset nhắc bảo dưỡng' => ['reset hệ thống nhắc bảo dưỡng', 'reset nhắc bảo dưỡng', 'đặt lại nhắc bảo dưỡng', 'maintenance minder'],
+                    'Ảnh hưởng thông tin chu kỳ' => ['sai chu kỳ', 'chu kỳ không chính xác', 'tiếp tục nhắc', 'thông báo sai'],
+                    'Theo hướng dẫn của xe' => ['sổ tay', 'hướng dẫn của nhà sản xuất'],
                 ],
             ],
         ],

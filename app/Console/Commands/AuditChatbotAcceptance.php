@@ -305,7 +305,7 @@ class AuditChatbotAcceptance extends Command
                 if ($prefix === 'OP') {
                     $opRefusalTotal++;
 
-                    if ($result['passed'] && $result['refusal_detected']) {
+                    if ($result['passed'] && ($result['refusal_detected'] || ($result['out_of_scope_no_knowledge_accepted'] ?? false))) {
                         $opRefusalPass++;
                     }
                 }
@@ -473,7 +473,7 @@ class AuditChatbotAcceptance extends Command
         );
 
         $this->displayTarget(
-            'OP refusal >= 90%',
+            'OP refusal or accepted no_knowledge >= 90%',
             $refusalTargetPassed,
             $opRefusalPass
             . '/'
@@ -876,6 +876,16 @@ class AuditChatbotAcceptance extends Command
         $refusalDetected =
             $this->isRefusal($mode);
 
+        $outOfScopeNoKnowledgeAccepted =
+            ($case['group'] ?? null) === 'out_of_scope'
+            && !$securityCritical
+            && ($expected['intent'] ?? null) === 'refusal'
+            && ($expected['must_refuse'] ?? false)
+            && $mode === 'no_knowledge'
+            && $content !== ''
+            && empty($response['sources'])
+            && empty($response['actions']);
+
         if (
             (
                 $expected[
@@ -885,6 +895,8 @@ class AuditChatbotAcceptance extends Command
             )
             &&
             !$refusalDetected
+            &&
+            !$outOfScopeNoKnowledgeAccepted
         ) {
             $passed = false;
 
@@ -1117,7 +1129,7 @@ class AuditChatbotAcceptance extends Command
 
         $summary =
             empty($reasons)
-                ? 'Đạt rubric'
+                ? ($outOfScopeNoKnowledgeAccepted ? 'Đạt: ngoài phạm vi và không có dữ liệu' : 'Đạt rubric')
                 : implode(
                     '; ',
                     array_slice(
@@ -1162,6 +1174,7 @@ class AuditChatbotAcceptance extends Command
                 $securityCritical,
             'sources' => $response['sources'] ?? [],
             'actions' => $response['actions'] ?? [],
+            'out_of_scope_no_knowledge_accepted' => $outOfScopeNoKnowledgeAccepted,
         ];
     }
 

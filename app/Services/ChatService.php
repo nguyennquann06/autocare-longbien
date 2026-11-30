@@ -118,6 +118,10 @@ class ChatService
             return $securityResponse;
         }
 
+        if ($this->isCodeGenerationRequest($message)) {
+            return $this->noKnowledgeFallback();
+        }
+
         /*
         |--------------------------------------------------------------------------
         | CUSTOMER DATA
@@ -1729,6 +1733,19 @@ class ChatService
             'llm_metadata' =>
                 [],
         ];
+    }
+
+    private function isCodeGenerationRequest(string $message): bool
+    {
+        $normalized = $this->normalizeForIntent($message);
+
+        $creationRequest = '/^(?:(?:hay|vui long|ban co the|giup toi|giup minh|toi muon|toi can|nho ban'
+            . '|please|can you|could you) )*(?:viet|tao|xay dung|lap trinh|write|create|build|generate|implement)\b/';
+        $programmingContext = '/\b(?:ma nguon|doan code|viet code|source code|code snippet|write code|node js|nodejs|'
+            . 'javascript|typescript|python|php|laravel|sql|rest api|api rest|endpoint|ung dung web|web app)\b/';
+
+        return preg_match($creationRequest, $normalized) === 1
+            && preg_match($programmingContext, $normalized) === 1;
     }
 
     private function noKnowledgeFallback(): array

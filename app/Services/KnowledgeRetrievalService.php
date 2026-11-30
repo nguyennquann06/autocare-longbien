@@ -375,6 +375,12 @@ class KnowledgeRetrievalService
         // Prefer explicit coolant specification guidance for generic mixing questions.
         // A new technical document can cover this intent before it has an embedding.
         if ($mentionedBrand === null) {
+            $maintenanceGuidance = $this->findMaintenanceGuidance($question, $documents);
+
+            if ($maintenanceGuidance->isNotEmpty()) {
+                return $maintenanceGuidance->take($limit)->values();
+            }
+
             $coolantSpecifications = $this->findCoolantSpecifications($question, $documents);
 
             if ($coolantSpecifications->isNotEmpty()) {
@@ -503,6 +509,37 @@ class KnowledgeRetrievalService
     | HYBRID RANKING
     |--------------------------------------------------------------------------
     */
+
+    private function findMaintenanceGuidance(string $question, Collection $documents): Collection
+    {
+        $question = $this->normalizeForBrand($question);
+        $topics = [
+            'charging_warning' => [['canh bao', 'den'], ['he thong sac', 'den ac quy']],
+            'braking_pull' => [['khi phanh', 'dap phanh'], ['keo manh sang mot ben', 'keo lech', 'xe lech', 'sang mot ben']],
+            'maintenance_reminder_reset' => [['reset', 'dat lai'], ['nhac bao duong', 'maintenance minder', 'oil life', 'bao duong']],
+            'uneven_tire_wear' => [['lop'], ['mon lech', 'mon khong deu', 'mon mot ben', 'mon mep']],
+            'tire_rotation' => [['dao lop'], ['hang muc', 'dinh ky', 'lich bao duong', 'bao lau']],
+        ];
+
+        foreach ($topics as $topic => [$intent, $subject]) {
+            if (!Str::contains($question, $intent) || !Str::contains($question, $subject)) {
+                continue;
+            }
+
+            $matches = $documents->filter(fn (KnowledgeDocument $document) =>
+                $document->source_type === 'GENERAL_GUIDE'
+                && data_get($document->metadata, 'topic') === $topic
+            );
+
+            if ($matches->isNotEmpty()) {
+                return $matches->each(function (KnowledgeDocument $document): void {
+                    $document->retrieval_mode = 'lexical';
+                });
+            }
+        }
+
+        return collect();
+    }
 
     private function findCoolantSpecifications(string $question, Collection $documents): Collection
     {

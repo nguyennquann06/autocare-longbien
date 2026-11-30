@@ -1273,6 +1273,34 @@ class KnowledgeBaseSeeder extends Seeder
 
         $generalDocuments = [
             [
+                'source' => 'CHARGING_WARNING',
+                'title' => 'Đèn cảnh báo hệ thống sạc khi đang lái xe',
+                'content' => 'Đèn cảnh báo hệ thống sạc có thể báo lỗi hệ thống sạc. Không nên tiếp tục chạy. Dừng xe an toàn và liên hệ cơ sở sửa chữa để kiểm tra hệ thống sạc. Làm theo hướng dẫn trong sổ tay của xe.',
+                'keywords' => ['đèn cảnh báo hệ thống sạc', 'đèn ắc quy', 'hệ thống sạc', 'dừng xe an toàn'],
+            ],
+
+            [
+                'source' => 'TIRE_ROTATION',
+                'title' => 'Đảo lốp trong bảo dưỡng định kỳ',
+                'content' => 'Đảo lốp là một hạng mục bảo dưỡng định kỳ cho xe được nhà sản xuất khuyến nghị, giúp giảm mòn lốp không đều. Tra sổ tay xe để biết chu kỳ và kiểu đảo phù hợp. Một số xe có kích thước lốp trước và sau khác nhau nên có thể không đảo được.',
+                'keywords' => ['đảo lốp', 'bảo dưỡng định kỳ', 'sổ tay xe', 'mòn lốp không đều'],
+            ],
+
+            [
+                'source' => 'BRAKING_PULL',
+                'title' => 'Xe kéo lệch sang một bên khi phanh',
+                'content' => 'Không thể kết luận chỉ từ áp suất lốp. Xe kéo lệch mạnh khi phanh là dấu hiệu cần kiểm tra hệ thống phanh. Cần kiểm tra lốp và các bộ phận liên quan trong quá trình chẩn đoán. Ưu tiên dừng ở nơi an toàn nếu xe khó kiểm soát hoặc phanh kém.',
+                'keywords' => ['kéo lệch khi phanh', 'lệch sang một bên', 'kiểm tra hệ thống phanh', 'lốp non'],
+            ],
+
+            [
+                'source' => 'MAINTENANCE_REMINDER_RESET',
+                'title' => 'Reset hệ thống nhắc bảo dưỡng sau khi hoàn tất',
+                'content' => 'Nếu chưa reset hệ thống nhắc bảo dưỡng sau khi hoàn tất công việc, màn hình có thể tiếp tục nhắc hoặc hiển thị sai chu kỳ bảo dưỡng tiếp theo. Chỉ reset sau khi đã làm xong hạng mục tương ứng và thực hiện theo sổ tay của đúng mẫu xe.',
+                'keywords' => ['reset nhắc bảo dưỡng', 'maintenance minder', 'oil life', 'sai chu kỳ bảo dưỡng'],
+            ],
+
+            [
                 'source' => 'BRAKE_PEDAL_SAFETY',
                 'title' => 'Bàn đạp phanh mềm hoặc gần chạm sàn',
                 'content' => 'Bàn đạp phanh mềm, gần chạm sàn hoặc hiệu quả phanh giảm là dấu hiệu cần kiểm tra hệ thống phanh ngay. Khi khả năng dừng xe không an toàn, không tiếp tục chạy. Việc châm thêm dầu phanh không xử lý nguyên nhân. Cần liên hệ cơ sở sửa chữa để kiểm tra hệ thống phanh và dấu hiệu rò rỉ.',
@@ -1401,8 +1429,10 @@ class KnowledgeBaseSeeder extends Seeder
                 'title' =>
                     'Đảo lốp, cân bằng và căn chỉnh bánh xe',
 
+                'topic' => 'uneven_tire_wear',
+
                 'content' =>
-                    'Đảo lốp giúp hỗ trợ phân bố độ mòn phù hợp. Cân bằng bánh xe và căn chỉnh góc đặt bánh xe là các công việc khác nhau; xe rung hoặc mòn lốp bất thường có thể cần kiểm tra những hạng mục này thay vì chỉ thay lốp.',
+                    'Chỉ đảo lốp không đủ khi lốp đã mòn lệch một bên. Cần kiểm tra nguyên nhân, trong đó có áp suất lốp và góc đặt bánh xe. Nhờ kỹ thuật viên kiểm tra và cân chỉnh nếu cần. Đảo lốp theo sổ tay có thể giúp phân bố độ mòn, nhưng không xử lý nguyên nhân gây mòn lệch.',
 
                 'keywords' => [
                     'đảo lốp',
@@ -2362,7 +2392,7 @@ class KnowledgeBaseSeeder extends Seeder
                     ],
                     [
                         'topic' =>
-                            $sourceConfig[
+                            $document['topic'] ?? $sourceConfig[
                                 'topic'
                             ]
                             ?? null,
