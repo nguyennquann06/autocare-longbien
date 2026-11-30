@@ -783,6 +783,42 @@ return [
         |--------------------------------------------------------------------------
         */
 
+        'CHARGING_WARNING' => [
+            'topic' => 'charging_warning',
+            'source_name' => 'Toyota',
+            'source_title' => 'Toyota Owner’s Manual – Steps to take in an emergency',
+            'source_url' => 'https://s3.amazonaws.com/toyota.site.p01/toyota/manuals/OM12J84U/OM12J84U.pdf',
+            'source_type' => 'OWNER_MANUAL',
+            'verified' => true,
+        ],
+
+        'TIRE_ROTATION' => [
+            'topic' => 'tire_rotation',
+            'source_name' => 'National Highway Traffic Safety Administration',
+            'source_title' => 'TireWise – Tire Rotation',
+            'source_url' => 'https://www.nhtsa.gov/vehicle-safety/tires',
+            'source_type' => 'TECHNICAL_REFERENCE',
+            'verified' => true,
+        ],
+
+        'BRAKING_PULL' => [
+            'topic' => 'braking_pull',
+            'source_name' => 'Toyota',
+            'source_title' => 'Toyota Owner’s Manual – Steps to take in an emergency',
+            'source_url' => 'https://s3.amazonaws.com/toyota.site.p01/toyota/manuals/OM12J84U/OM12J84U.pdf',
+            'source_type' => 'OWNER_MANUAL',
+            'verified' => true,
+        ],
+
+        'MAINTENANCE_REMINDER_RESET' => [
+            'topic' => 'maintenance_reminder_reset',
+            'source_name' => 'Honda',
+            'source_title' => 'Honda Pilot Owner’s Manual – Resetting Maintenance Minder',
+            'source_url' => 'https://techinfo.honda.com/rjanisis/pubs/om/ah/at902626iom/enu/details/131293047-576841.html',
+            'source_type' => 'OWNER_MANUAL',
+            'verified' => true,
+        ],
+
         'BRAKE_PEDAL_SAFETY' => [
             'topic' => 'brakes',
             'source_name' => 'Toyota',
