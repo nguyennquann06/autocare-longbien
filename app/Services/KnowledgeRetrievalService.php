@@ -372,6 +372,16 @@ class KnowledgeRetrievalService
         }
 
 
+        // Prefer explicit coolant specification guidance for generic mixing questions.
+        // A new technical document can cover this intent before it has an embedding.
+        if ($mentionedBrand === null) {
+            $coolantSpecifications = $this->findCoolantSpecifications($question, $documents);
+
+            if ($coolantSpecifications->isNotEmpty()) {
+                return $coolantSpecifications->take($limit)->values();
+            }
+        }
+
         /*
         |--------------------------------------------------------------------------
         | EMBEDDING AVAILABILITY
@@ -493,6 +503,31 @@ class KnowledgeRetrievalService
     | HYBRID RANKING
     |--------------------------------------------------------------------------
     */
+
+    private function findCoolantSpecifications(string $question, Collection $documents): Collection
+    {
+        $question = $this->normalize($question);
+
+        if (!Str::contains($question, ['nước mát', 'nước làm mát', 'dung dịch làm mát', 'coolant'])
+            || !Str::contains($question, [
+                'tỷ lệ pha', 'tỉ lệ pha', 'chọn dung dịch', 'dùng loại', 'loại nào',
+                'nước máy', 'chống đông', 'pha sẵn', 'cô đặc',
+            ])) {
+            return collect();
+        }
+
+        return $documents
+            ->filter(function (KnowledgeDocument $document): bool {
+                $title = $this->normalize($document->title);
+
+                return $document->source_type === 'GENERAL_GUIDE'
+                    && Str::contains($title, ['nước mát', 'nước làm mát', 'dung dịch làm mát', 'coolant'])
+                    && Str::contains($title, ['tỷ lệ pha', 'tỉ lệ pha']);
+            })
+            ->each(function (KnowledgeDocument $document): void {
+                $document->retrieval_mode = 'lexical';
+            });
+    }
 
     private function rankHybrid(
         Collection $documents,
