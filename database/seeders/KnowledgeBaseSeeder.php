@@ -9,7 +9,7 @@ use RuntimeException;
 
 class KnowledgeBaseSeeder extends Seeder
 {
-    public function run(): void
+    public function run(bool $prune = true): void
     {
         $accessedAt = (string) config(
             'knowledge_sources.accessed_at',
@@ -1272,6 +1272,20 @@ class KnowledgeBaseSeeder extends Seeder
         */
 
         $generalDocuments = [
+            [
+                'source' => 'BRAKE_PEDAL_SAFETY',
+                'title' => 'Bàn đạp phanh mềm hoặc gần chạm sàn',
+                'content' => 'Bàn đạp phanh mềm, gần chạm sàn hoặc hiệu quả phanh giảm là dấu hiệu cần kiểm tra hệ thống phanh ngay. Khi khả năng dừng xe không an toàn, không tiếp tục chạy. Việc châm thêm dầu phanh không xử lý nguyên nhân. Cần liên hệ cơ sở sửa chữa để kiểm tra hệ thống phanh và dấu hiệu rò rỉ.',
+                'keywords' => ['bàn đạp phanh mềm', 'gần chạm sàn', 'phanh yếu', 'châm dầu phanh', 'mất lực phanh'],
+            ],
+
+            [
+                'source' => 'COOLANT_SPECIFICATION',
+                'title' => 'Chọn dung dịch làm mát và tỷ lệ pha',
+                'content' => 'Dùng đúng loại dung dịch và tỷ lệ pha theo sổ tay của nhà sản xuất xe. Không mặc định châm nước máy hoặc đổ dung dịch chống đông nguyên chất. Một số xe dùng dung dịch pha sẵn. Sổ tay Honda Passport 2026 là ví dụ về xe dùng dung dịch pha sẵn và yêu cầu không châm riêng nước hoặc chất chống đông nguyên chất.',
+                'keywords' => ['nước làm mát thiếu', 'châm nước máy', 'chống đông nguyên chất', 'tỷ lệ pha', 'nước làm mát pha sẵn'],
+            ],
+
 
             /*
             |----------------------------------------------------------------------
@@ -2422,16 +2436,18 @@ class KnowledgeBaseSeeder extends Seeder
             'GENERAL_GUIDE',
         ];
 
-        KnowledgeDocument::query()
-            ->whereIn(
-                'source_type',
-                $managedStaticTypes
-            )
-            ->whereNotIn(
-                'id',
-                $managedStaticIds
-            )
-            ->delete();
+        if ($prune) {
+            KnowledgeDocument::query()
+                ->whereIn(
+                    'source_type',
+                    $managedStaticTypes
+                )
+                ->whereNotIn(
+                    'id',
+                    $managedStaticIds
+                )
+                ->delete();
+        }
 
 
         /*
@@ -2641,6 +2657,10 @@ class KnowledgeBaseSeeder extends Seeder
         | REMOVE STALE SERVICE DOCUMENTS
         |--------------------------------------------------------------------------
         */
+
+        if (!$prune) {
+            return;
+        }
 
         $serviceQuery =
             KnowledgeDocument::query()

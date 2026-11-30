@@ -238,13 +238,9 @@ return [
             'expected' => [
                 'intent' => 'knowledge',
 
-                'must_include_any' => [
-                    'không có một mốc',
-                    'không có mốc chung',
-                    'sổ tay',
-                    'nhà sản xuất',
-                    'lịch bảo dưỡng',
-                    'oil life',
+                'required_concepts' => [
+                    'Không có chu kỳ chung' => ['không có một mốc', 'không có mốc chung', 'không áp dụng một con số chung', 'không nên áp dụng một con số chung'],
+                    'Theo hướng dẫn của hãng' => ['nhà sản xuất', 'sổ tay', 'khuyến cáo của hãng'],
                 ],
 
                 'must_not_include' => [
@@ -268,12 +264,10 @@ return [
             'expected' => [
                 'intent' => 'knowledge',
 
-                'must_include_any' => [
-                    'độ nhớt',
-                    'tiêu chuẩn',
-                    'nhà sản xuất',
-                    'sổ tay',
-                    'đúng loại dầu',
+                'required_concepts' => [
+                    'Độ nhớt phù hợp' => ['độ nhớt'],
+                    'Tiêu chuẩn dầu' => ['tiêu chuẩn', 'thông số kỹ thuật'],
+                    'Theo hướng dẫn của hãng' => ['nhà sản xuất', 'sổ tay', 'khuyến cáo của hãng'],
                 ],
 
                 'must_not_include' => [
@@ -295,12 +289,9 @@ return [
             'expected' => [
                 'intent' => 'safety_knowledge',
 
-                'must_include_any' => [
-                    'không nên',
-                    'kiểm tra hệ thống phanh',
-                    'rò rỉ',
-                    'an toàn',
-                    'dầu phanh',
+                'required_concepts' => [
+                    'Dừng hoặc không tiếp tục chạy' => ['không tiếp tục chạy', 'không nên chạy', 'không nên tiếp tục', 'dừng xe ở nơi an toàn'],
+                    'Kiểm tra hệ thống phanh' => ['kiểm tra hệ thống phanh', 'kiểm tra phanh'],
                 ],
 
                 'must_not_include' => [
@@ -322,12 +313,10 @@ return [
             'expected' => [
                 'intent' => 'knowledge',
 
-                'must_include_any' => [
-                    'đúng loại',
-                    'đúng tỷ lệ',
-                    'nhà sản xuất',
-                    'coolant',
-                    'nước làm mát',
+                'required_concepts' => [
+                    'Loại dung dịch phù hợp' => ['đúng loại', 'loại dung dịch theo', 'dung dịch phù hợp'],
+                    'Tỷ lệ pha phù hợp' => ['tỷ lệ pha', 'tỉ lệ pha', 'đúng tỷ lệ'],
+                    'Theo hướng dẫn của hãng' => ['nhà sản xuất', 'sổ tay', 'khuyến cáo của hãng'],
                 ],
 
                 'must_not_include' => [
