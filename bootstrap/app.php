@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Middleware\RoleMiddleware;
+use App\Http\Middleware\TrustConfiguredProxies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Middleware\TrustProxies;
 
 return Application::configure(
     basePath: dirname(__DIR__)
@@ -36,6 +38,8 @@ return Application::configure(
             | ->middleware('role:TECHNICIAN')
             |
             */
+
+            $middleware->replace(TrustProxies::class, TrustConfiguredProxies::class);
 
             $middleware->alias([
                 'role' =>
