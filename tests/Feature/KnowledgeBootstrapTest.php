@@ -47,6 +47,7 @@ class KnowledgeBootstrapTest extends TestCase
         $this->artisan('knowledge:bootstrap')->assertSuccessful();
 
         $this->assertModelExists($document);
-        $this->assertDatabaseCount('knowledge_documents', 1);
+        $this->artisan('knowledge:bootstrap')->assertSuccessful();
+        $this->assertDatabaseCount('knowledge_documents', 2);
     }
 }

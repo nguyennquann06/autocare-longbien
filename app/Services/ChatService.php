@@ -119,7 +119,7 @@ class ChatService
         }
 
         if ($this->isCodeGenerationRequest($message)) {
-            return $this->noKnowledgeFallback();
+            return $this->outOfScopeResponse();
         }
 
         /*
@@ -1902,6 +1902,13 @@ class ChatService
         ) {
             return $this
                 ->outOfScopeResponse();
+        }
+
+        if ($this->containsAnyNormalized($normalized, [
+            'cong thuc nau', 'cach nau', 'huong dan nau an',
+            'vo dich champions league', 'vo dich bong da', 'du doan ty so',
+        ])) {
+            return $this->outOfScopeResponse();
         }
 
         /*

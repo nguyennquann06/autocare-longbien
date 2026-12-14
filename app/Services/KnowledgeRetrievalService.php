@@ -514,6 +514,7 @@ class KnowledgeRetrievalService
     {
         $question = $this->normalizeForBrand($question);
         $topics = [
+            'oil_pressure_warning' => [['canh bao', 'den', 'thap'], ['ap suat dau dong co', 'ap suat nhot']],
             'charging_warning' => [['canh bao', 'den'], ['he thong sac', 'den ac quy']],
             'braking_pull' => [['khi phanh', 'dap phanh'], ['keo manh sang mot ben', 'keo lech', 'xe lech', 'sang mot ben']],
             'maintenance_reminder_reset' => [['reset', 'dat lai'], ['nhac bao duong', 'maintenance minder', 'oil life', 'bao duong']],

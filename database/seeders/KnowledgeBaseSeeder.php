@@ -2247,7 +2247,7 @@ class KnowledgeBaseSeeder extends Seeder
         |--------------------------------------------------------------------------
         */
 
-        $managedStaticIds = [];
+        $managedStaticIds = [app(OilPressureWarningSeeder::class)->seedDocument()->id];
 
         foreach (
             $internalDocuments
