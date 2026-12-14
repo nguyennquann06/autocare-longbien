@@ -7,6 +7,7 @@ use App\Models\VehicleBrand;
 use App\Models\VehicleModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class VehicleController extends Controller
@@ -299,12 +300,28 @@ class VehicleController extends Controller
         );
 
 
-        $licensePlate =
-            $vehicle->license_plate;
+        // Keep the dependency check and deletion under the same vehicle lock.
+        $deleted = DB::transaction(function () use ($vehicle) {
+            $lockedVehicle = Vehicle::query()
+                ->lockForUpdate()
+                ->findOrFail($vehicle->getKey());
 
+            $this->authorizeVehicleOwner($lockedVehicle);
 
-        $vehicle->delete();
+            if ($lockedVehicle->appointments()->exists() || $lockedVehicle->serviceOrders()->exists()) {
+                return false;
+            }
 
+            return $lockedVehicle->delete();
+        });
+
+        if (!$deleted) {
+            return redirect()
+                ->route('vehicles.index')
+                ->with('error', 'Không thể xóa xe đã có lịch hẹn hoặc phiếu bảo dưỡng.');
+        }
+
+        $licensePlate = $vehicle->license_plate;
 
         return redirect()
             ->route(

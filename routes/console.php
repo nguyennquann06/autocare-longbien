@@ -17,6 +17,16 @@ Artisan::command('knowledge:seed', function () {
     $this->info('Đã cập nhật kho tri thức từ dữ liệu mẫu.');
 })->purpose('Update the knowledge base without pruning existing documents');
 
+Artisan::command('knowledge:bootstrap', function () {
+    if (KnowledgeDocument::query()->where('is_active', true)->exists()) {
+        $this->info('Kho tri thức đã có tài liệu đang hoạt động.');
+
+        return 0;
+    }
+
+    return $this->call('knowledge:seed');
+})->purpose('Initialize the knowledge base when no active documents exist');
+
 Artisan::command('demo:seed', function () {
     /*
      * Admin có thể do bước khởi động tạo trước. Kiểm tra kho tri thức riêng

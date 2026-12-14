@@ -93,14 +93,15 @@ php artisan config:cache
 
 if [ "${RUN_DEMO_SEED:-false}" = "true" ]; then
     php artisan demo:seed
+fi
 
-    # Run embedding in background to avoid blocking startup.
-    if [ "${AI_MODE:-}" = "live" ] && [ -n "${GEMINI_API_KEY:-}" ]; then
-        (
-            php artisan knowledge:embed \
-                || echo "knowledge:embed failed" >&2
-        ) &
-    fi
+# Initialize knowledge independently of demo accounts and data.
+php artisan knowledge:bootstrap
+
+# Build missing embeddings only when explicitly enabled for this deployment.
+if [ "${RUN_KNOWLEDGE_EMBED:-${RUN_DEMO_SEED:-false}}" = "true" ] \
+    && [ "${AI_MODE:-}" = "live" ] && [ -n "${GEMINI_API_KEY:-}" ]; then
+    (php artisan knowledge:embed || echo "knowledge:embed failed" >&2) &
 fi
 
 # ============================================================

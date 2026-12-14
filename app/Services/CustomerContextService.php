@@ -721,6 +721,9 @@ class CustomerContextService
                 'vehicle.vehicleModel',
                 'technician',
                 'items',
+                'invoice' => fn ($query) => $query
+                    ->where('customer_id', $customer->id)
+                    ->where('payment_status', '!=', Invoice::STATUS_CANCELLED),
             ])
                 ->where(
                     'customer_id',
@@ -845,16 +848,10 @@ class CustomerContextService
                     . $services;
             }
 
-            $line .=
-                ' · Tổng '
-                . number_format(
-                    (float)
-                    $order->total_amount,
-                    0,
-                    ',',
-                    '.'
-                )
-                . ' đ';
+            $invoice = $order->invoice;
+            $amountLabel = $invoice ? 'Tổng hóa đơn' : 'Tổng phiếu bảo dưỡng';
+            $amount = $invoice?->total_amount ?? $order->total_amount;
+            $line .= ' · '.$amountLabel.' '.number_format((float) $amount, 0, ',', '.').' đ';
 
             $lines[] =
                 $line;
@@ -869,6 +866,14 @@ class CustomerContextService
                 'title' =>
                     $order->order_code,
             ];
+
+            if ($invoice) {
+                $sources[] = [
+                    'type' => 'INVOICE',
+                    'id' => $invoice->id,
+                    'title' => $invoice->invoice_code,
+                ];
+            }
         }
 
         return [
