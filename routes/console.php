@@ -4,6 +4,7 @@ use App\Models\KnowledgeDocument;
 use App\Models\User;
 use Database\Seeders\DemoAdminSeeder;
 use Database\Seeders\KnowledgeBaseSeeder;
+use Database\Seeders\OilPressureWarningSeeder;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,7 @@ Artisan::command('knowledge:seed', function () {
 
 Artisan::command('knowledge:bootstrap', function () {
     if (KnowledgeDocument::query()->where('is_active', true)->exists()) {
+        app(OilPressureWarningSeeder::class)->run();
         $this->info('Kho tri thức đã có tài liệu đang hoạt động.');
 
         return 0;
