@@ -128,7 +128,9 @@ class ChatService
         |--------------------------------------------------------------------------
         */
 
-        if ($user) {
+        $isOilPressureWarning = KnowledgeRetrievalService::isOilPressureWarningQuestion($message);
+
+        if ($user && !$isOilPressureWarning) {
             $customerUsedHistory = false;
 
             $customerAnswer = null;
@@ -208,7 +210,7 @@ class ChatService
             ->conversationContextService
             ->buildRetrievalQuery(
                 $message,
-                $history
+                $isOilPressureWarning ? collect() : $history
             );
 
         $retrievalQuestion =

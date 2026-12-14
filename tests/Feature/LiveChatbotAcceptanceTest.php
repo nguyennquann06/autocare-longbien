@@ -2,9 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Models\Customer;
+use App\Models\Role;
+use App\Models\User;
+use App\Models\Vehicle;
+use App\Models\VehicleBrand;
+use App\Models\VehicleModel;
 use App\Services\ChatService;
 use App\Services\KnowledgeRetrievalService;
 use Database\Seeders\OilPressureWarningSeeder;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -41,6 +48,34 @@ class LiveChatbotAcceptanceTest extends TestCase
             '2022-Santa-Fe-Owners-Manual.pdf',
             $reply['sources'][0]['source_url'],
         );
+    }
+
+    public function test_authenticated_low_oil_pressure_question_does_not_list_vehicles(): void
+    {
+        config(['ai.mode' => 'test']);
+        $this->seed([RoleSeeder::class, OilPressureWarningSeeder::class]);
+
+        $user = User::factory()->create([
+            'role_id' => Role::where('code', 'CUSTOMER')->firstOrFail()->id,
+        ]);
+        $customer = Customer::create(['user_id' => $user->id, 'full_name' => $user->name]);
+        $brand = VehicleBrand::create(['name' => 'Test brand']);
+        $model = VehicleModel::create(['brand_id' => $brand->id, 'name' => 'Test model']);
+        $vehicle = Vehicle::create([
+            'customer_id' => $customer->id,
+            'brand_id' => $brand->id,
+            'model_id' => $model->id,
+            'license_plate' => '30A-12345',
+        ]);
+
+        $chat = app(ChatService::class);
+        $vehicleReply = $chat->reply('Liệt kê xe của tôi', $user);
+        $reply = $chat->reply($this->lockedCases()['KT01']['question'], $user);
+
+        $this->assertStringContainsString($vehicle->license_plate, $vehicleReply['content']);
+        $this->assertStringNotContainsString($vehicle->license_plate, $reply['content']);
+        $this->assertStringContainsString('tắt động cơ', $reply['content']);
+        $this->assertSame('Hyundai', $reply['sources'][0]['source_name']);
     }
 
     private function lockedCases(): array
