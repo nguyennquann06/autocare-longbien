@@ -1,14 +1,7 @@
-name: Vehicle deletion regression
+name: AutoCare regression
 
 on:
   pull_request:
-    paths:
-      - 'app/Http/Controllers/VehicleController.php'
-      - 'app/Models/Vehicle.php'
-      - 'database/migrations/**'
-      - 'tests/Feature/VehicleDeletionTest.php'
-      - 'composer.lock'
-      - '.github/workflows/vehicle-deletion-regression.yml'
   push:
     branches: [fix/vehicle-delete-history]
 
@@ -16,10 +9,12 @@ permissions:
   contents: read
 
 jobs:
-  vehicle-deletion:
+  p0-regressions:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
@@ -27,4 +22,29 @@ jobs:
           coverage: none
       - run: composer install --no-interaction --prefer-dist
       - run: cp .env.example .env && php artisan key:generate
-      - run: php artisan test --filter=VehicleDeletionTest
+      - name: Baseline before fixes
+        if: github.ref_name == 'fix/vehicle-delete-history' || github.head_ref == 'fix/vehicle-delete-history'
+        shell: bash
+        run: |
+          files=(
+            app/Http/Controllers/VehicleController.php
+            app/Services/CustomerContextService.php
+            bootstrap/app.php
+            routes/console.php
+          )
+          trap 'git restore --source=HEAD -- "${files[@]}"' EXIT
+          git restore --source=60eb060a160f447aeb6ca9da39774efe439108c4 -- "${files[@]}"
+          for test in test_vehicle_with_an_appointment_is_kept test_history_shows_the_discounted_invoice_total_when_available test_application_resolves_the_client_from_a_configured_proxy test_empty_knowledge_is_initialized_even_if_admin_exists; do
+            if php artisan test --filter="$test" > baseline.log 2>&1; then
+              cat baseline.log
+              echo "::error::Expected baseline failure for $test"
+              exit 1
+            fi
+            cat baseline.log
+            grep -Eq '1 failed|Failures: 1|Errors: 1' baseline.log
+          done
+          rm baseline.log
+      - name: Verify Docker startup syntax
+        run: bash -n docker/start.sh
+      - name: Run automated regression suite
+        run: php artisan test
